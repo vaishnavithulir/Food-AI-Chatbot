@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodBot AI - Food Ordering Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f9fafb;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background-color: white;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .bot-icon {
+            background: linear-gradient(to bottom right, #f97316, #dc2626);
+            padding: 0.5rem;
+            border-radius: 0.75rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-title h1 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .header-title p {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .cart-button {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #f97316;
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .cart-button:hover {
+            background: #ea580c;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -0.5rem;
+            right: -0.5rem;
+            background: #dc2626;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .messages-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem 1rem;
+        }
+
+        .message {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .avatar.bot {
+            background: linear-gradient(to bottom right, #f97316, #dc2626);
+        }
+
+        .avatar.user {
+            background: #374151;
+        }
+
+        .message-content {
+            max-width: 70%;
+        }
+
+        .message.user .message-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .message-bubble {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            white-space: pre-wrap;
+        }
+
+        .message-bubble.bot {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-top-left-radius: 0.25rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .message-bubble.user {
+            background: linear-gradient(to bottom right, #f97316, #dc2626);
+            color: white;
+            border-top-right-radius: 0.25rem;
+        }
+
+        .timestamp {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            margin-top: 0.25rem;
+        }
+
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .menu-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            transition: box-shadow 0.2s;
+        }
+
+        .menu-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .menu-card-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .menu-card h3 {
+            font-weight: 600;
+            color: #111827;
+            font-size: 1rem;
+        }
+
+        .menu-card .price {
+            color: #f97316;
+            font-weight: 700;
+        }
+
+        .menu-card .description {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.75rem;
+        }
+
+        .add-button {
+            width: 100%;
+            padding: 0.5rem;
+            background: #f97316;
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .add-button:hover {
+            background: #ea580c;
+        }
+
+        .suggested-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .suggestion-chip {
+            padding: 0.375rem 0.75rem;
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            color: #374151;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .suggestion-chip:hover {
+            background: #e5e7eb;
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 0.25rem;
+            padding: 0.75rem 1rem;
+        }
+
+        .typing-dot {
+            width: 0.5rem;
+            height: 0.5rem;
+            background: #9ca3af;
+            border-radius: 9999px;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-0.5rem);
+            }
+        }
+
+        .input-area {
+            border-top: 1px solid #e5e7eb;
+            background: white;
+            padding: 1rem;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 0.5rem;
+            max-width: 64rem;
+            margin: 0 auto;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .message-input:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+
+        .send-button {
+            padding: 0.75rem;
+            background: linear-gradient(to bottom right, #f97316, #dc2626);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .send-button:hover:not(:disabled) {
+            opacity: 0.9;
+        }
+
+        .cart-sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 24rem;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 6px rgba(0, 0, 0, 0.1);
+            transform: translateX(100%);
+            transition: transform 0.3s;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .cart-header h2 {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .close-button {
+            background: none;
+            border: none;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.5rem;
+        }
+
+        .empty-cart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .order-item {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .order-item-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+
+        .order-item h3 {
+            font-weight: 500;
+            color: #111827;
+        }
+
+        .order-item .item-price {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .remove-button {
+            color: #dc2626;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .quantity-buttons {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .qty-button {
+            width: 2rem;
+            height: 2rem;
+            border-radius: 9999px;
+            background: #f3f4f6;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        .qty-button:hover {
+            background: #e5e7eb;
+        }
+
+        .quantity {
+            width: 2rem;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .item-total {
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .cart-summary {
+            border-top: 1px solid #e5e7eb;
+            padding: 1rem 1.5rem;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #111827;
+            padding-top: 0.5rem;
+            border-top: 1px solid #e5e7eb;
+            margin-top: 0.5rem;
+        }
+
+        .checkout-button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(to bottom right, #f97316, #dc2626);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            margin-top: 1rem;
+            transition: opacity 0.2s;
+        }
+
+        .checkout-button:hover {
+            opacity: 0.9;
+        }
+
+        .clear-cart {
+            width: 100%;
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 0.875rem;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+        }
+
+        .clear-cart:hover {
+            color: #374151;
+        }
+
+        .order-success {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 5rem;
+            height: 5rem;
+            background: #d1fae5;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            animation: bounce 1s;
+        }
+
+        .backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 40;
+        }
+
+        .backdrop.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .menu-items {
+                grid-template-columns: 1fr;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .cart-sidebar {
+                width: 100%;
+            }
+        }
+
+        /* SVG Icons */
+        .icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main Chat Area -->
+        <div class="main-chat">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <div class="bot-icon">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <path d="M12 2l2 7h7l-5.5 4.5 2 7L12 16l-5.5 4.5 2-7L3 9h7z"/>
+                        </svg>
+                    </div>
+                    <div class="header-title">
+                        <h1>FoodBot AI</h1>
+                        <p>Your personal food ordering assistant</p>
+                    </div>
+                </div>
+                <button class="cart-button" onclick="toggleCart()">
+                    <svg class="icon" viewBox="0 0 24 24">
+                        <circle cx="9" cy="21" r="1"/>
+                        <circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    <span>Cart</span>
+                    <span id="cart-badge" class="cart-badge" style="display: none;">0</span>
+                </button>
+            </header>
+
+            <!-- Messages -->
+            <div class="messages-container" id="messages">
+                <!-- Messages will be inserted here -->
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-area">
+                <div class="input-wrapper">
+                    <input 
+                        type="text" 
+                        class="message-input" 
+                        id="message-input"
+                        placeholder="Type your message or ask for recommendations..."
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <button class="send-button" onclick="sendMessage()">
+                        <svg class="icon" viewBox="0 0 24 24">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cart Sidebar -->
+        <div class="backdrop" id="backdrop" onclick="toggleCart()"></div>
+        <div class="cart-sidebar" id="cart-sidebar">
+            <div class="cart-header">
+                <h2>Your Order</h2>
+                <button class="close-button" onclick="toggleCart()">×</button>
+            </div>
+            <div class="cart-items" id="cart-items">
+                <!-- Cart items will be inserted here -->
+            </div>
+            <div class="cart-summary" id="cart-summary" style="display: none;">
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <span id="subtotal">$0.00</span>
+                </div>
+                <div class="summary-line">
+                    <span>Tax (8%)</span>
+                    <span id="tax">$0.00</span>
+                </div>
+                <div class="summary-line">
+                    <span>Delivery Fee</span>
+                    <span id="delivery">$0.00</span>
+                </div>
+                <div class="summary-total">
+                    <span>Total</span>
+                    <span id="total">$0.00</span>
+                </div>
+                <button class="checkout-button" onclick="placeOrder()">Place Order</button>
+                <button class="clear-cart" onclick="clearCart()">Clear Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu Data
+        const menuItems = [
+            // Pizzas
+            { id: 'pizza-1', name: 'Margherita Pizza', price: 12.99, category: 'pizza', description: 'Classic tomato sauce, fresh mozzarella, and basil' },
+            { id: 'pizza-2', name: 'Pepperoni Pizza', price: 14.99, category: 'pizza', description: 'Loaded with pepperoni and mozzarella cheese' },
+            { id: 'pizza-3', name: 'BBQ Chicken Pizza', price: 15.99, category: 'pizza', description: 'BBQ sauce, grilled chicken, red onions, and cilantro' },
+            { id: 'pizza-4', name: 'Vegetarian Supreme', price: 13.99, category: 'pizza', description: 'Bell peppers, mushrooms, olives, onions, and tomatoes' },
+            // Burgers
+            { id: 'burger-1', name: 'Classic Cheeseburger', price: 9.99, category: 'burger', description: 'Angus beef patty with cheese, lettuce, tomato, and special sauce' },
+            { id: 'burger-2', name: 'Bacon Deluxe Burger', price: 11.99, category: 'burger', description: 'Double patty with crispy bacon, cheddar, and BBQ sauce' },
+            { id: 'burger-3', name: 'Veggie Burger', price: 10.99, category: 'burger', description: 'Plant-based patty with avocado, sprouts, and tahini sauce' },
+            // Pasta
+            { id: 'pasta-1', name: 'Spaghetti Carbonara', price: 13.99, category: 'pasta', description: 'Creamy sauce with pancetta, egg, and parmesan' },
+            { id: 'pasta-2', name: 'Fettuccine Alfredo', price: 12.99, category: 'pasta', description: 'Rich and creamy parmesan alfredo sauce' },
+            { id: 'pasta-3', name: 'Penne Arrabbiata', price: 11.99, category: 'pasta', description: 'Spicy tomato sauce with garlic and red chili peppers' },
+            // Salads
+            { id: 'salad-1', name: 'Caesar Salad', price: 8.99, category: 'salad', description: 'Romaine lettuce, croutons, parmesan, and Caesar dressing' },
+            { id: 'salad-2', name: 'Greek Salad', price: 9.99, category: 'salad', description: 'Tomatoes, cucumbers, olives, feta cheese, and olive oil' },
+            // Desserts
+            { id: 'dessert-1', name: 'Chocolate Lava Cake', price: 6.99, category: 'dessert', description: 'Warm chocolate cake with a molten center' },
+            { id: 'dessert-2', name: 'Tiramisu', price: 7.99, category: 'dessert', description: 'Classic Italian dessert with coffee and mascarpone' },
+            { id: 'dessert-3', name: 'New York Cheesecake', price: 6.99, category: 'dessert', description: 'Creamy cheesecake with graham cracker crust' },
+            // Drinks
+            { id: 'drink-1', name: 'Coca-Cola', price: 2.99, category: 'drink', description: 'Classic refreshing soda' },
+            { id: 'drink-2', name: 'Fresh Lemonade', price: 3.99, category: 'drink', description: 'House-made with fresh lemons' },
+            { id: 'drink-3', name: 'Iced Tea', price: 2.99, category: 'drink', description: 'Sweetened or unsweetened' }
+        ];
+
+        // State
+        let cart = [];
+        let messageId = 0;
+
+        // Initialize
+        window.onload = function() {
+            addBotMessage(
+                "👋 Hi! I'm FoodBot, your AI food ordering assistant. I can help you browse our menu, make recommendations, and place orders. What are you craving today?",
+                null,
+                ['Show me the menu', "What's popular?", 'I want pizza', 'Surprise me!']
+            );
+        };
+
+        // Message Functions
+        function addBotMessage(text, items = null, suggestions = null) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message bot';
+            
+            let html = `
+                <div class="avatar bot">
+                    <svg class="icon" viewBox="0 0 24 24" style="width: 1rem; height: 1rem;">
+                        <path d="M12 2l2 7h7l-5.5 4.5 2 7L12 16l-5.5 4.5 2-7L3 9h7z"/>
+                    </svg>
+                </div>
+                <div class="message-content">
+                    <div class="message-bubble bot">${text}</div>
+            `;
+
+            if (items && items.length > 0) {
+                html += '<div class="menu-items">';
+                items.forEach(item => {
+                    html += `
+                        <div class="menu-card">
+                            <div class="menu-card-header">
+                                <div>
+                                    <h3>${item.name}</h3>
+                                    <p class="description">${item.description}</p>
+                                </div>
+                                <span class="price">$${item.price.toFixed(2)}</span>
+                            </div>
+                            <button class="add-button" onclick='addToCart(${JSON.stringify(item)})'>
+                                + Add to Order
+                            </button>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            if (suggestions && suggestions.length > 0) {
+                html += '<div class="suggested-actions">';
+                suggestions.forEach(suggestion => {
+                    html += `<button class="suggestion-chip" onclick="sendMessage('${suggestion}')">${suggestion}</button>`;
+                });
+                html += '</div>';
+            }
+
+            html += `<div class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}</div>`;
+            html += '</div>';
+
+            messageDiv.innerHTML = html;
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function addUserMessage(text) {
+            const messagesContainer = document.getElementById('messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message user';
+            
+            messageDiv.innerHTML = `
+                <div class="avatar user">
+                    <svg class="icon" viewBox="0 0 24 24" style="width: 1rem; height: 1rem;">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <div class="message-content">
+                    <div class="message-bubble user">${text}</div>
+                    <div class="timestamp">${new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})}</div>
+                </div>
+            `;
+
+            messagesContainer.appendChild(messageDiv);
+            scrollToBottom();
+        }
+
+        function showTypingIndicator() {
+            const messagesContainer = document.getElementById('messages');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'message bot';
+            typingDiv.innerHTML = `
+                <div class="avatar bot">
+                    <svg class="icon" viewBox="0 0 24 24" style="width: 1rem; height: 1rem;">
+                        <path d="M12 2l2 7h7l-5.5 4.5 2 7L12 16l-5.5 4.5 2-7L3 9h7z"/>
+                    </svg>
+                </div>
+                <div class="message-content">
+                    <div class="message-bubble bot">
+                        <div class="typing-indicator">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            messagesContainer.appendChild(typingDiv);
+            scrollToBottom();
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typing-indicator');
+            if (indicator) indicator.remove();
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('messages');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Chat Logic
+        function sendMessage(text = null) {
+            const input = document.getElementById('message-input');
+            const message = text || input.value.trim();
+            
+            if (!message) return;
+
+            addUserMessage(message);
+            input.value = '';
+            
+            showTypingIndicator();
+            
+            setTimeout(() => {
+                removeTypingIndicator();
+                const response = processMessage(message);
+                addBotMessage(response.text, response.items, response.suggestions);
+            }, 800);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function processMessage(message) {
+            const lower = message.toLowerCase();
+
+            // Greetings
+            if (lower.match(/^(hi|hello|hey|greetings)/)) {
+                return {
+                    text: "Hello! 👋 I'm here to help you order delicious food. What would you like today?",
+                    suggestions: ['Show menu', 'Popular items', 'Pizza options', 'Healthy choices']
+                };
+            }
+
+            // Show menu
+            if (lower.includes('menu') || lower.includes('show me everything') || lower.includes('what do you have')) {
+                return {
+                    text: "Here's our complete menu! We have a great selection of pizzas, burgers, pasta, salads, desserts, and drinks. What catches your eye?",
+                    items: menuItems,
+                    suggestions: ["What's popular?", 'I need recommendations', 'Show me deals']
+                };
+            }
+
+            // Pizza
+            if (lower.includes('pizza')) {
+                return {
+                    text: "Great choice! 🍕 Here are our delicious pizzas. Our Margherita is a classic favorite!",
+                    items: menuItems.filter(item => item.category === 'pizza'),
+                    suggestions: ['Add sides', 'Show drinks', 'Any deals?']
+                };
+            }
+
+            // Burgers
+            if (lower.includes('burger')) {
+                return {
+                    text: "Awesome! 🍔 Check out our juicy burgers. The Bacon Deluxe is incredibly popular!",
+                    items: menuItems.filter(item => item.category === 'burger'),
+                    suggestions: ['Add fries', 'Show drinks', 'See desserts']
+                };
+            }
+
+            // Pasta
+            if (lower.includes('pasta') || lower.includes('italian')) {
+                return {
+                    text: "Excellent! 🍝 Here's our pasta selection. The Carbonara is absolutely divine!",
+                    items: menuItems.filter(item => item.category === 'pasta'),
+                    suggestions: ['Add salad', 'Show desserts', 'See drinks']
+                };
+            }
+
+            // Salads
+            if (lower.includes('salad') || lower.includes('healthy') || lower.includes('light')) {
+                return {
+                    text: "Perfect! 🥗 Here are our fresh salads. The Greek Salad is incredibly refreshing!",
+                    items: menuItems.filter(item => item.category === 'salad'),
+                    suggestions: ['Add protein', 'Show drinks', 'View full menu']
+                };
+            }
+
+            // Desserts
+            if (lower.includes('dessert') || lower.includes('sweet') || lower.includes('cake')) {
+                return {
+                    text: "Satisfy your sweet tooth! 🍰 Here are our delicious desserts:",
+                    items: menuItems.filter(item => item.category === 'dessert'),
+                    suggestions: ['Add coffee', 'Show drinks', 'Back to menu']
+                };
+            }
+
+            // Drinks
+            if (lower.includes('drink') || lower.includes('beverage') || lower.includes('thirsty')) {
+                return {
+                    text: "Quench your thirst! 🥤 Here are our refreshing drinks:",
+                    items: menuItems.filter(item => item.category === 'drink'),
+                    suggestions: ['Add food', 'Show desserts', 'View menu']
+                };
+            }
+
+            // Popular
+            if (lower.includes('popular') || lower.includes('recommend') || lower.includes('best') || lower.includes('favorite')) {
+                return {
+                    text: "⭐ Here are our customer favorites! These dishes are ordered most frequently and have the best reviews:",
+                    items: [
+                        menuItems.find(i => i.id === 'pizza-2'),
+                        menuItems.find(i => i.id === 'burger-2'),
+                        menuItems.find(i => i.id === 'pasta-1'),
+                        menuItems.find(i => i.id === 'dessert-1')
+                    ],
+                    suggestions: ['Add drinks', 'Show more', 'Any vegetarian?']
+                };
+            }
+
+            // Vegetarian
+            if (lower.includes('vegetarian') || lower.includes('veggie') || lower.includes('vegan')) {
+                return {
+                    text: "🌱 Here are our delicious vegetarian options:",
+                    items: [
+                        menuItems.find(i => i.id === 'pizza-4'),
+                        menuItems.find(i => i.id === 'burger-3'),
+                        menuItems.find(i => i.id === 'salad-2')
+                    ],
+                    suggestions: ['Show salads', 'Add drinks', 'View full menu']
+                };
+            }
+
+            // Surprise
+            if (lower.includes('surprise') || lower.includes('random') || lower.includes('decide')) {
+                const random = [];
+                random.push(menuItems[Math.floor(Math.random() * 7)]);
+                random.push(menuItems[7 + Math.floor(Math.random() * 5)]);
+                random.push(menuItems[12 + Math.floor(Math.random() * 3)]);
+                return {
+                    text: "🎲 Here's a random selection just for you! Sometimes the best meals are unexpected:",
+                    items: random,
+                    suggestions: ['Try again', 'Show popular', 'View menu']
+                };
+            }
+
+            // Order status
+            if (lower.includes('order') && (lower.includes('my') || lower.includes('current'))) {
+                if (cart.length === 0) {
+                    return {
+                        text: "Your cart is currently empty. Let me show you what's available!",
+                        suggestions: ['Show menu', 'Popular items', 'Surprise me']
+                    };
+                }
+                const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                const itemsList = cart.map(item => `${item.quantity}x ${item.name}`).join(', ');
+                return {
+                    text: `Your current order includes: ${itemsList}. Your subtotal is $${total.toFixed(2)}. Would you like to add anything else?`,
+                    suggestions: ['Add dessert', 'Add drinks', 'Ready to checkout']
+                };
+            }
+
+            // Help
+            if (lower.includes('help')) {
+                return {
+                    text: "I'm here to help! I can:\n• Show you our menu\n• Give recommendations\n• Help you find specific items\n• Track your order\n\nJust tell me what you're craving!",
+                    suggestions: ['Show menu', 'Popular items', 'Healthy options']
+                };
+            }
+
+            // Default
+            return {
+                text: "I'd love to help you with that! Let me show you some options that might interest you:",
+                items: menuItems.slice(0, 4),
+                suggestions: ['Show full menu', 'Popular items', 'I need help']
+            };
+        }
+
+        // Cart Functions
+        function addToCart(item) {
+            const existing = cart.find(i => i.id === item.id);
+            if (existing) {
+                existing.quantity++;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+            updateCart();
+            
+            // Show feedback
+            addBotMessage(
+                `Great choice! I've added ${item.name} to your cart. Anything else?`,
+                null,
+                ['View cart', 'Add drinks', 'Show desserts', 'Ready to order']
+            );
+        }
+
+        function updateQuantity(itemId, quantity) {
+            const item = cart.find(i => i.id === itemId);
+            if (item) {
+                if (quantity <= 0) {
+                    removeFromCart(itemId);
+                } else {
+                    item.quantity = quantity;
+                    updateCart();
+                }
+            }
+        }
+
+        function removeFromCart(itemId) {
+            cart = cart.filter(i => i.id !== itemId);
+            updateCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartSummary = document.getElementById('cart-summary');
+            const badge = document.getElementById('cart-badge');
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (totalItems > 0) {
+                badge.textContent = totalItems;
+                badge.style.display = 'flex';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="empty-cart">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">🛒</div>
+                        <p>Your cart is empty</p>
+                        <p style="font-size: 0.875rem; margin-top: 0.5rem;">Start chatting to add items!</p>
+                    </div>
+                `;
+                cartSummary.style.display = 'none';
+            } else {
+                let html = '';
+                cart.forEach(item => {
+                    html += `
+                        <div class="order-item">
+                            <div class="order-item-header">
+                                <div>
+                                    <h3>${item.name}</h3>
+                                    <p class="item-price">$${item.price.toFixed(2)} each</p>
+                                </div>
+                                <button class="remove-button" onclick="removeFromCart('${item.id}')">🗑️</button>
+                            </div>
+                            <div class="quantity-controls">
+                                <div class="quantity-buttons">
+                                    <button class="qty-button" onclick="updateQuantity('${item.id}', ${item.quantity - 1})">−</button>
+                                    <span class="quantity">${item.quantity}</span>
+                                    <button class="qty-button" onclick="updateQuantity('${item.id}', ${item.quantity + 1})">+</button>
+                                </div>
+                                <span class="item-total">$${(item.price * item.quantity).toFixed(2)}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                cartItems.innerHTML = html;
+
+                const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                const tax = subtotal * 0.08;
+                const delivery = 3.99;
+                const total = subtotal + tax + delivery;
+
+                document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+                document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+                document.getElementById('delivery').textContent = `$${delivery.toFixed(2)}`;
+                document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+
+                cartSummary.style.display = 'block';
+            }
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const backdrop = document.getElementById('backdrop');
+            
+            sidebar.classList.toggle('open');
+            backdrop.classList.toggle('show');
+        }
+
+        function placeOrder() {
+            const cartItems = document.getElementById('cart-items');
+            cartItems.innerHTML = `
+                <div class="order-success">
+                    <div class="success-icon">
+                        <svg style="width: 3rem; height: 3rem; color: #10b981;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <h3 style="font-weight: 600; font-size: 1.125rem; margin-bottom: 0.5rem;">Order Placed!</h3>
+                    <p style="color: #6b7280;">Your delicious food is on its way 🎉</p>
+                    <p style="font-size: 0.875rem; color: #9ca3af; margin-top: 0.5rem;">Estimated delivery: 30-45 minutes</p>
+                </div>
+            `;
+            
+            document.getElementById('cart-summary').style.display = 'none';
+
+            setTimeout(() => {
+                clearCart();
+                toggleCart();
+                addBotMessage(
+                    "🎉 Your order has been placed successfully! It will arrive in 30-45 minutes. Would you like to order anything else?",
+                    null,
+                    ['Order again', 'Show menu', "What's popular?"]
+                );
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
